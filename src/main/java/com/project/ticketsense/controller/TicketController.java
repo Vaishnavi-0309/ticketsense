@@ -58,7 +58,7 @@ public class TicketController {
     }
 
     @PostMapping("/search")
-    public SearchResult findSimilarTickets(@RequestBody SearchRequest request) {
-        return ticketSearchService.searchTickets(request.getQuestion());
+    public String findSimilarTickets(@RequestBody SearchRequest request) {
+        return ticketSearchService.generateAnswerForQuestion(request.getQuestion());
     }
 }
