@@ -14,8 +14,28 @@ public class AiClient {
     }
 
     // The chain is: .prompt(prompt) -> .call() -> .content()
-    public String getPromptResp(String prompt){
-        return chatClient.prompt(prompt).call().content();
+    public String getPromptResp(String prompt) {
+        int maxAttempts=3;
+
+        for(int attempt=1;attempt<=maxAttempts;attempt++){
+            try{
+                return chatClient.prompt(prompt).call().content();
+            }catch (Exception e){
+                if(attempt==maxAttempts){
+                    break;
+                }
+                try{
+                    Thread.sleep(1000);
+                }catch (InterruptedException ignored){
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+
+
+            }
+        }
+        return "AI service is temporarily unavailable. Please try again shortly.";
+
     }
 
 

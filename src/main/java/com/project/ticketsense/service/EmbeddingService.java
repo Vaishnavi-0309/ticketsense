@@ -18,16 +18,34 @@ public class EmbeddingService {
     }
 
     public float[] embed(String text){
-        GoogleGenAiTextEmbeddingOptions options= GoogleGenAiTextEmbeddingOptions.builder()
-                .model("gemini-embedding-001")
-                .build();
+        int maxAttempts=3;
+        for(int attempt=1;attempt<=maxAttempts;attempt++){
+            try{
+                GoogleGenAiTextEmbeddingOptions options= GoogleGenAiTextEmbeddingOptions.builder()
+                        .model("gemini-embedding-001")
+                        .build();
 
-        EmbeddingResponse response=embeddingModel.call(
-                new EmbeddingRequest(List.of(text),options)
-        );
+                EmbeddingResponse response=embeddingModel.call(
+                        new EmbeddingRequest(List.of(text),options)
+                );
 
-        float[] vector=response.getResults().getFirst().getOutput();
-        System.out.println(vector.length);
-        return vector;
+                float[] vector=response.getResults().getFirst().getOutput();
+                System.out.println(vector.length);
+                return vector;
+            }catch (Exception e){
+
+                if(attempt==maxAttempts){
+                    break;
+                }
+                try{
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+
+        }
+        throw new RuntimeException("Embedding failed after "+maxAttempts+" attempts");
     }
 }
